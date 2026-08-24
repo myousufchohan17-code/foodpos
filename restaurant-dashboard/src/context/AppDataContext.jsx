@@ -44,6 +44,35 @@ function nextOrderId(orders) {
   return `#ORD-${max + 1}`;
 }
 
+function hydrateList(saved, seed) {
+  if (!Array.isArray(saved) || saved.length === 0) return seed;
+  return saved;
+}
+
+function hydrateProducts(saved) {
+  const list = Array.isArray(saved) && saved.length ? saved : [...SEED_PRODUCTS];
+  const seedByName = new Map(
+    SEED_PRODUCTS.map((p) => [p.name.toLowerCase(), p])
+  );
+  const merged = list.map((product) => {
+    const seed = seedByName.get(String(product.name).toLowerCase());
+    if (!seed) return product;
+    return {
+      ...seed,
+      ...product,
+      image: seed.image || product.image || "",
+      status: seed.status || product.status,
+      stock:
+        Number(product.stock) > 0 ? Number(product.stock) : Number(seed.stock),
+    };
+  });
+  const names = new Set(merged.map((p) => String(p.name).toLowerCase()));
+  for (const seed of SEED_PRODUCTS) {
+    if (!names.has(seed.name.toLowerCase())) merged.push(seed);
+  }
+  return merged;
+}
+
 export function AppDataProvider({ children }) {
   const { upsertAuthUser, removeAuthUser } = useAuth();
 
@@ -61,13 +90,13 @@ export function AppDataProvider({ children }) {
     return [...saved, ...extras.map((c) => ({ ...c, id: id++ }))];
   });
   const [products, setProducts] = useState(() =>
-    loadJSON("products", SEED_PRODUCTS)
+    hydrateProducts(loadJSON("products", SEED_PRODUCTS))
   );
   const [orders, setOrders] = useState(() =>
-    loadJSON("orders", SEED_ORDERS)
+    hydrateList(loadJSON("orders", SEED_ORDERS), SEED_ORDERS)
   );
   const [customers, setCustomers] = useState(() =>
-    loadJSON("customers", SEED_CUSTOMERS)
+    hydrateList(loadJSON("customers", SEED_CUSTOMERS), SEED_CUSTOMERS)
   );
   const [staff, setStaff] = useState(() =>
     loadJSON(
@@ -93,9 +122,18 @@ export function AppDataProvider({ children }) {
       saved.restaurantName === "My Restaurant" ||
       saved.restaurantName === "Restaurant"
     ) {
-      return { ...SEED_SETTINGS, ...saved, restaurantName: "Reewali Katakat" };
+      return {
+        ...SEED_SETTINGS,
+        ...saved,
+        restaurantName: "Reewali Katakat",
+        logo: saved.logo || SEED_SETTINGS.logo,
+      };
     }
-    return { ...SEED_SETTINGS, ...saved };
+    return {
+      ...SEED_SETTINGS,
+      ...saved,
+      logo: saved.logo || SEED_SETTINGS.logo,
+    };
   });
 
   useEffect(() => saveJSON("categories", categories), [categories]);

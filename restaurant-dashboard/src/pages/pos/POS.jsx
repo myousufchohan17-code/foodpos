@@ -7,6 +7,7 @@ import {
   Search,
   ShoppingCart,
   Trash2,
+  X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -33,6 +34,7 @@ export default function POS() {
   const [availabilityFilter, setAvailabilityFilter] = useState("All");
   const [cart, setCart] = useState([]);
   const [discount, setDiscount] = useState(0);
+  const [cartOpen, setCartOpen] = useState(false);
   const [completedOrder, setCompletedOrder] = useState(null);
 
   useEffect(() => {
@@ -112,7 +114,11 @@ export default function POS() {
         if (current.quantity >= stock) return prev;
         return prev.map((item) =>
           item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? {
+                ...item,
+                quantity: item.quantity + 1,
+                image: item.image || product.image || "",
+              }
             : item
         );
       }
@@ -123,6 +129,7 @@ export default function POS() {
           name: product.name,
           price: Number(product.price) || 0,
           stock,
+          image: product.image || "",
           quantity: 1,
           lineDiscount: 0,
         },
@@ -205,6 +212,7 @@ export default function POS() {
 
       setCart([]);
       setDiscount(0);
+      setCartOpen(false);
       setCompletedOrder(order);
     } catch {
       toast.error("An unexpected error occurred while completing the sale.");
@@ -250,8 +258,16 @@ export default function POS() {
               className="rounded-xl border border-gray-100 bg-white p-3 shadow-sm"
             >
               <div className="flex gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-yellow-50 text-sm font-bold text-yellow-700">
-                  {item.name.charAt(0)}
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-yellow-50 text-sm font-bold text-yellow-700">
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    item.name.charAt(0)
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
@@ -321,7 +337,7 @@ export default function POS() {
             min="0"
             value={discount}
             onChange={(e) => setDiscount(e.target.value)}
-            className="w-28 rounded-lg border border-gray-200 px-2 py-1 text-right text-sm outline-none focus:border-yellow-500"
+            className="w-20 rounded-lg border border-gray-200 px-2 py-1 text-right text-sm outline-none focus:border-yellow-500 sm:w-28"
           />
         </div>
         <div className="flex justify-between pt-2 text-xl font-bold text-gray-900">
@@ -389,19 +405,19 @@ export default function POS() {
 
   return (
     <div className="relative">
-      <div className="no-print mb-5">
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+      <div className="no-print mb-4 sm:mb-5">
+        <h1 className="text-xl font-bold text-gray-900 sm:text-3xl">
           Point of Sale
         </h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 hidden text-sm text-gray-500 sm:block">
           Search products, build a cart, and complete checkout with invoice
           printing.
         </p>
       </div>
 
       <div className="flex gap-4">
-        <div className="no-print min-w-0 flex-1 space-y-4">
-          <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="no-print min-w-0 flex-1 space-y-3 sm:space-y-4">
+          <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-4">
             <div className="relative">
               <Search
                 size={18}
@@ -410,18 +426,18 @@ export default function POS() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, category, SKU or ID..."
-                className="w-full rounded-xl border border-gray-200 bg-slate-50 py-3 pl-10 pr-4 text-sm outline-none focus:border-yellow-500 focus:bg-white"
+                placeholder="Search products..."
+                className="w-full rounded-xl border border-gray-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-yellow-500 focus:bg-white sm:py-3"
               />
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {categoryTabs.map((category) => (
                 <button
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition sm:px-3.5 ${
                     selectedCategory === category
                       ? "bg-yellow-500 text-white"
                       : "bg-slate-100 text-gray-700 hover:bg-yellow-50"
@@ -432,13 +448,13 @@ export default function POS() {
               ))}
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-0.5">
               {["All", "In Stock", "Out of Stock"].map((status) => (
                 <button
                   key={status}
                   type="button"
                   onClick={() => setAvailabilityFilter(status)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+                  className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium ${
                     availabilityFilter === status
                       ? "bg-slate-800 text-white"
                       : "bg-white text-gray-600 ring-1 ring-gray-200"
@@ -458,13 +474,13 @@ export default function POS() {
               />
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-2 xl:grid-cols-3">
               {availableProducts.map((product) => (
                 <div
                   key={product.id}
-                  className="flex flex-col rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:shadow-md"
+                  className="flex flex-col rounded-2xl border border-gray-100 bg-white p-2.5 shadow-sm transition hover:shadow-md sm:p-4"
                 >
-                  <div className="mb-3 flex h-28 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-amber-50 to-slate-50 text-3xl font-bold text-yellow-700">
+                  <div className="mb-2 flex h-20 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-amber-50 to-slate-50 text-2xl font-bold text-yellow-700 sm:mb-3 sm:h-28 sm:text-3xl">
                     {product.image ? (
                       <img
                         src={product.image}
@@ -475,10 +491,12 @@ export default function POS() {
                       product.name.charAt(0)
                     )}
                   </div>
-                  <div className="mb-1 flex items-start justify-between gap-2">
-                    <h3 className="font-bold text-gray-900">{product.name}</h3>
+                  <div className="mb-1 flex items-start justify-between gap-1">
+                    <h3 className="line-clamp-2 text-sm font-bold text-gray-900 sm:text-base">
+                      {product.name}
+                    </h3>
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                      className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline ${
                         product.stock > 0
                           ? "bg-green-50 text-green-700"
                           : "bg-red-50 text-red-700"
@@ -487,23 +505,23 @@ export default function POS() {
                       {product.availability}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500">
+                  <p className="hidden text-xs text-gray-500 sm:block">
                     {product.category} · {productSku(product)}
                   </p>
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-0.5 text-[11px] text-gray-500 sm:mt-1 sm:text-xs">
                     Stock: {product.stock}
                   </p>
-                  <div className="mt-auto flex items-center justify-between pt-4">
-                    <span className="text-lg font-bold text-gray-900">
+                  <div className="mt-auto flex flex-col gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between sm:pt-4">
+                    <span className="text-sm font-bold text-gray-900 sm:text-lg">
                       {formatCurrency(product.price, settings.currency)}
                     </span>
                     <button
                       type="button"
                       disabled={product.stock <= 0}
                       onClick={() => addToCart(product)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-yellow-500 px-3 py-2 text-sm font-semibold text-white hover:bg-yellow-600 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-yellow-500 px-2 py-2 text-xs font-semibold text-white hover:bg-yellow-600 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:px-3 sm:text-sm"
                     >
-                      <Plus size={16} />
+                      <Plus size={14} />
                       Add
                     </button>
                   </div>
@@ -513,12 +531,57 @@ export default function POS() {
           )}
         </div>
 
-        <aside className="no-print w-[280px] shrink-0 sm:w-80 xl:w-96">
+        <aside className="no-print hidden w-80 shrink-0 lg:block xl:w-96">
           <div className="sticky top-24 flex h-[calc(100vh-8rem)] flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
             {renderCartPanel()}
           </div>
         </aside>
       </div>
+
+      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-gray-100 bg-white p-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] lg:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <button
+          type="button"
+          onClick={() => setCartOpen(true)}
+          className="flex w-full items-center justify-between gap-3 rounded-xl bg-yellow-500 px-4 py-3 text-white"
+        >
+          <span className="inline-flex items-center gap-2 font-semibold">
+            <ShoppingCart size={18} />
+            Cart ({cartCount})
+          </span>
+          <span className="text-sm font-bold">
+            {formatCurrency(total, settings.currency)}
+          </span>
+        </button>
+      </div>
+
+      {cartOpen ? (
+        <div className="fixed inset-0 z-40 lg:hidden no-print">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/40"
+            aria-label="Close cart"
+            onClick={() => setCartOpen(false)}
+          />
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col overflow-hidden rounded-t-3xl bg-white p-4 shadow-2xl pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="mb-2 flex shrink-0 items-center justify-between">
+              <p className="text-sm font-medium text-gray-500">
+                Add more items, then checkout
+              </p>
+              <button
+                type="button"
+                onClick={() => setCartOpen(false)}
+                className="rounded-lg p-2 hover:bg-gray-100"
+                aria-label="Close cart"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-hidden">
+              {renderCartPanel()}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -110,11 +110,11 @@ export default function CheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 no-print">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 sm:items-center sm:p-4 no-print">
+      <div className="flex max-h-[95vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-2xl">
+        <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 sm:px-6 sm:py-4">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Checkout</h2>
+            <h2 className="text-lg font-bold text-gray-900 sm:text-xl">Checkout</h2>
             <p className="text-sm text-gray-500">
               Step {step} of 3 · Complete sale securely
             </p>
@@ -129,13 +129,13 @@ export default function CheckoutModal({
           </button>
         </div>
 
-        <div className="flex gap-2 border-b border-gray-100 px-6 py-3">
+        <div className="flex gap-1 overflow-x-auto border-b border-gray-100 px-4 py-3 sm:gap-2 sm:px-6">
           {["Customer", "Payment", "Confirm"].map((label, index) => {
             const n = index + 1;
             return (
               <div
                 key={label}
-                className={`flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium ${
+                className={`min-w-[5.5rem] flex-1 rounded-lg px-2 py-2 text-center text-xs font-medium sm:px-3 sm:text-sm ${
                   step === n
                     ? "bg-yellow-50 text-yellow-800"
                     : step > n
@@ -149,7 +149,7 @@ export default function CheckoutModal({
           })}
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
           {error ? (
             <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               {error}
@@ -410,7 +410,7 @@ export default function CheckoutModal({
           ) : null}
         </div>
 
-        <div className="flex flex-wrap justify-between gap-3 border-t border-gray-100 px-6 py-4">
+        <div className="flex flex-col-reverse gap-2 border-t border-gray-100 px-4 py-3 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-3 sm:px-6 sm:py-4">
           <button
             type="button"
             onClick={onClose}
@@ -418,12 +418,12 @@ export default function CheckoutModal({
           >
             Cancel
           </button>
-          <div className="flex gap-2">
+          <div className="flex w-full gap-2 sm:w-auto">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={() => setStep((s) => s - 1)}
-                className="rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-medium hover:bg-gray-50"
+                className="flex-1 rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-medium hover:bg-gray-50 sm:flex-none"
               >
                 Back
               </button>
@@ -439,7 +439,7 @@ export default function CheckoutModal({
                   setError("");
                   setStep((s) => s + 1);
                 }}
-                className="rounded-lg bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-yellow-600"
+                className="flex-1 rounded-lg bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-yellow-600 sm:flex-none"
               >
                 Continue
               </button>
@@ -448,7 +448,7 @@ export default function CheckoutModal({
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirm}
-                className="inline-flex items-center gap-2 rounded-lg bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-yellow-600 disabled:opacity-70"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-yellow-600 disabled:opacity-70 sm:flex-none"
               >
                 {submitting ? (
                   <>

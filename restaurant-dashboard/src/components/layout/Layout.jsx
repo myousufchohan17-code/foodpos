@@ -42,14 +42,20 @@ export default function Layout() {
         />
       </div>
 
-      <div className={`flex min-h-screen flex-col lg:ml-64`}>
+      <div className={`flex min-h-screen min-w-0 flex-col lg:ml-64`}>
         <div className="no-print">
           <Navbar
             title={title}
             onMenuClick={() => setSidebarOpen(true)}
           />
         </div>
-        <main className={`flex-1 ${isPOS ? "p-3 sm:p-4" : "p-4 sm:p-6"}`}>
+        <main
+          className={`min-w-0 flex-1 overflow-x-hidden ${
+            isPOS
+              ? "p-3 pb-28 sm:p-4 lg:pb-4"
+              : "p-3 pb-6 sm:p-4 sm:pb-6 lg:p-6"
+          }`}
+        >
           <Outlet />
         </main>
       </div>

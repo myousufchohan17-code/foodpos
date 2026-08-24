@@ -47,11 +47,11 @@ export default function ConfirmModal({
             {message}
           </p>
         </div>
-        <div className="flex justify-end gap-3 border-t border-gray-100 px-6 py-4">
+        <div className="flex flex-col-reverse gap-2 border-t border-gray-100 px-4 py-4 sm:flex-row sm:justify-end sm:gap-3 sm:px-6">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             {cancelLabel}
           </button>
@@ -61,7 +61,7 @@ export default function ConfirmModal({
               onConfirm();
               onClose();
             }}
-            className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${
+            className={`rounded-lg px-4 py-2.5 text-sm font-medium text-white ${
               danger
                 ? "bg-red-600 hover:bg-red-700"
                 : "bg-yellow-500 hover:bg-yellow-600"

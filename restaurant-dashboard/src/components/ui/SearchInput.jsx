@@ -9,7 +9,7 @@ export default function SearchInput({
   const id = useId();
 
   return (
-    <div className="mb-6 rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+    <div className="mb-4 rounded-xl border border-gray-100 bg-white p-3 shadow-sm sm:mb-6 sm:p-4">
       <label htmlFor={id} className="sr-only">
         {placeholder}
       </label>

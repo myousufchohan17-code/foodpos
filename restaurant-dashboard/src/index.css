@@ -25,6 +25,8 @@ body {
   background: var(--page);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 html.dark .bg-white {
@@ -156,7 +158,19 @@ html.dark .print-area {
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--page);
+  overflow-x: hidden;
+}
+
+@media (max-width: 640px) {
+  .fixed.inset-0.z-50 > div.rounded-2xl,
+  .fixed.inset-0.z-50 > div.max-w-xl,
+  .fixed.inset-0.z-50 > div.max-w-lg,
+  .fixed.inset-0.z-50 > div.max-w-md {
+    max-height: 92vh;
+    overflow-y: auto;
+  }
 }
 
 /* Screen preview of thermal receipt (narrow, not A4) */

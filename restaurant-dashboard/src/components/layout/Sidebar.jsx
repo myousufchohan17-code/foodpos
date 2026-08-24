@@ -37,7 +37,7 @@ export default function Sidebar({ open, onClose }) {
 
   return (
     <aside
-      className={`fixed left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-gray-100 bg-white shadow-lg transition-transform duration-200 ${
+      className={`fixed left-0 top-0 z-40 flex h-screen w-[min(16.5rem,88vw)] flex-col border-r border-gray-100 bg-white shadow-lg transition-transform duration-200 ${
         open ? "translate-x-0" : "-translate-x-full"
       } lg:translate-x-0`}
     >
